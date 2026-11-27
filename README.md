@@ -219,6 +219,36 @@ More detail: `docs/tune_grid.md`
 
 The comparison ignores header and row order.
 
+## Query completed pair coverage
+
+`scripts/query_pair_coverage.sh` determines whether specific unordered IID pairs
+were analysed in completed `prod` or `prod-incremental` runs, independently of
+whether ancIBD detected any IBD segments.
+
+```bash
+./scripts/query_pair_coverage.sh \
+  --pairs pairs_to_check.tsv \
+  --runs <RUN_1> <RUN_2> <RUN_3> \
+  > pair_coverage.tsv
+```
+
+The input is a headered TSV with `iid1` and `iid2` columns. Other columns and row
+order are preserved. The output adds `RR001`, `RR002`, etc. (one per supplied
+run, in argument order) and `ever_analysed`, with 0/1 values. Paths are absolute
+or relative to the caller's working directory; runs can belong to different
+repository versions. Input directories are mounted read-only. Diagnostic messages
+are written to stderr. Use a separate output filename, never an input path.
+
+The query reuses the planner's historical-coverage rules and requires a `DONE`
+marker for every listed pairjob. All-by-all and IID-delta runs use their saved
+IID lists and, for delta runs, `meta/target_iids.txt`. Pair-history runs use their
+own retained `work/plans/*.pairs` files, not inherited coverage. When
+`meta/options.env` records `BATCH_SIZE`, only relevant batch plans are read;
+otherwise the exact plans are streamed. No segment or individual-summary output
+is read. Saved planning metadata and completion markers must be intact and
+accurate. A coverage flag of 1 is not an indication of positive IBD sharing,
+and does not establish that historical runs used identical calling parameters.
+
 ## Convenience preprocessing and post-processing utilities
 
 Optional, documented helpers live under `scripts/preprocess/` and
