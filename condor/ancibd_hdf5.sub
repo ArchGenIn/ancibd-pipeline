@@ -5,7 +5,7 @@ executable            = /bin/bash
 arguments             = "-lc 'cd $(ROOT) && ./scripts/build_hdf5.sh $(CH) $(FORCE_ARG) $(REF_AF_ARGS)'"
 
 request_cpus   = 1
-request_memory = 3GB
+request_memory = 24GB
 request_disk   = 2GB
 
 log    = $(HDF5_ROOT)/logs/condor_hdf5_ch$(CH).log
